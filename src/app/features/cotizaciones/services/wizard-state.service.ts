@@ -412,19 +412,28 @@ export class WizardStateService {
   }
 
   // ============ ML Y GUARDADO ============
-  predecir(): void {
-    if (!this.validarDimensiones()) return;
 
+  /** Payload compartido: el backend compara /predecir y /confirmar campo por campo. */
+  private payloadNormalizado(): MuebleInput {
     const f = this.form();
-
-    const payload: MuebleInput = {
+    const esSinPuerta = this.isSinPuerta();
+    return {
       ...f,
       idCategoriaProducto: f.idCategoriaProducto || this.getId(this.categorias()[0]),
       idBase: f.idBase || this.getId(this.bases()[0]),
       idCerradura: f.idCerradura || this.getId(this.cerraduras()[0]),
       idTipoPuerta: f.idTipoPuerta || this.getId(this.tiposPuerta()[0]),
       idEspesor: f.idEspesor || this.getId(this.espesores()[0]),
+      cantidad: this.cantidad(),
+      cantidadPuertas: esSinPuerta ? 0 : f.cantidadPuertas || 1,
+      cantidadCasilleros: esSinPuerta ? f.cantidadCasilleros || 1 : 0,
     };
+  }
+
+  predecir(): void {
+    if (!this.validarDimensiones()) return;
+
+    const payload = this.payloadNormalizado();
 
     if (
       !payload.idCategoriaProducto ||
@@ -466,14 +475,9 @@ export class WizardStateService {
     this.cargando.set(true);
     this.error.set(null);
 
-    const esSinPuerta = this.isSinPuerta();
-
     const payload: MuebleConfirmacionInput = {
-      ...this.form(),
-      cantidad: this.cantidad(),
+      ...this.payloadNormalizado(),
       techoInclinado: this.form().techoInclinado ? 1 : 0,
-      cantidadPuertas: esSinPuerta ? 0 : this.form().cantidadPuertas || 1,
-      cantidadCasilleros: esSinPuerta ? this.form().cantidadCasilleros || 1 : 0,
     };
 
     const idCliente = this.clienteSeleccionado()!.idCliente;
