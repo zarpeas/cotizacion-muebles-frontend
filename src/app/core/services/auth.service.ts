@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, catchError, of, tap } from 'rxjs';
 import { LoginRequest } from '../models/login-request.model';
 import { LoginResponse } from '../models/login-response.model';
 import { API_BASE_URL } from '../config/api.config';
@@ -42,6 +42,13 @@ export class AuthService {
     }
   }
 
+  /** Primes the CSRF cookie before any state-changing request. */
+  prepararCsrf(): Observable<unknown> {
+    return this.http
+      .get(`${this.API}/csrf`, { withCredentials: true })
+      .pipe(catchError(() => of(null)));
+  }
+
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.API}/login`, credentials).pipe(
       tap((res) => {
@@ -56,6 +63,9 @@ export class AuthService {
   }
 
   logout(): void {
+    this.http.post(`${this.API}/logout`, {}, { withCredentials: true }).subscribe({
+      error: () => undefined,
+    });
     this.limpiarTemporizador();
     this.expiresAt = 0;
     sessionStorage.removeItem(this.STORAGE_KEY);

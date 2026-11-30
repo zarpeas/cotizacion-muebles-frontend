@@ -2,7 +2,6 @@ import { computed, Injectable, inject, signal } from '@angular/core';
 import { CotizacionService } from './cotizacion';
 import { CatalogoService } from './catalogo.service';
 import { ClienteService } from '../../clientes/services/cliente';
-import { AuthService } from '../../../core/services/auth.service';
 import { iniciales } from '../../../shared/utils/estado.utils';
 import { mensajeError } from '../../../shared/utils/error.utils';
 import { Cliente } from '../../clientes/models/cliente.model';
@@ -23,11 +22,8 @@ export class WizardStateService {
   private readonly cotizacionService = inject(CotizacionService);
   private readonly catalogoService = inject(CatalogoService);
   private readonly clienteService = inject(ClienteService);
-  private readonly auth = inject(AuthService);
 
   readonly paso = signal(1);
-  /** Usuario autenticado; el wizard está detrás de authGuard, pero lo validamos al guardar. */
-  readonly idUsuario = computed(() => this.auth.user()?.idUsuario ?? null);
 
   // ============ CATÁLOGOS ============
   readonly categorias = signal<CatalogoItem[]>([]);
@@ -95,7 +91,10 @@ export class WizardStateService {
   });
 
   readonly precioUnitario = computed(() => this.costoUnitario() * this.markupActual());
-  readonly precioSugeridoTotal = computed(() => this.precioUnitario() * this.cantidad());
+  readonly costoFabricacionTotal = computed(() => this.costoUnitario() * this.cantidad());
+  readonly precioSugeridoTotal = computed(
+    () => this.costoFabricacionTotal() * this.markupActual(),
+  );
   readonly aplicaDescuento = computed(() => this.cantidad() > 10);
 
   // ============ HELPERS PARA EL HTML ============
@@ -199,7 +198,12 @@ export class WizardStateService {
   }
 
   cargarClientes(): void {
-    this.clienteService.listar().subscribe((data) => this.clientes.set(data));
+    this.clienteService.listar().subscribe((data) => {
+      const seleccionado = this.clienteSeleccionado();
+      const yaIncluido =
+        seleccionado && data.some((c) => c.idCliente === seleccionado.idCliente);
+      this.clientes.set(seleccionado && !yaIncluido ? [seleccionado, ...data] : data);
+    });
   }
 
   cargarCatalogos(): void {
@@ -295,6 +299,15 @@ export class WizardStateService {
     ) {
       this.error.set(null);
     }
+  }
+
+  seleccionarClientePorId(idCliente: number): void {
+    this.clienteService.obtener(idCliente).subscribe((cliente) => {
+      if (!this.clientes().some((c) => c.idCliente === cliente.idCliente)) {
+        this.clientes.update((lista) => [cliente, ...lista]);
+      }
+      this.seleccionarCliente(cliente);
+    });
   }
 
   limpiarCliente(): void {
@@ -450,12 +463,6 @@ export class WizardStateService {
       return;
     }
 
-    const idUsuario = this.idUsuario();
-    if (idUsuario === null) {
-      this.error.set('No hay una sesión activa. Inicia sesión nuevamente.');
-      return;
-    }
-
     this.cargando.set(true);
     this.error.set(null);
 
@@ -467,13 +474,11 @@ export class WizardStateService {
       techoInclinado: this.form().techoInclinado ? 1 : 0,
       cantidadPuertas: esSinPuerta ? 0 : this.form().cantidadPuertas || 1,
       cantidadCasilleros: esSinPuerta ? this.form().cantidadCasilleros || 1 : 0,
-      costoFabricacionUnitario: Math.round(this.costoUnitario()),
-      precioVentaSugerido: Math.round(this.precioUnitario()),
     };
 
     const idCliente = this.clienteSeleccionado()!.idCliente;
 
-    this.cotizacionService.confirmar(payload, idCliente, idUsuario).subscribe({
+    this.cotizacionService.confirmar(payload, idCliente).subscribe({
       next: (res) => {
         this.confirmada.set(res);
         const prediccionActual = this.prediccion();

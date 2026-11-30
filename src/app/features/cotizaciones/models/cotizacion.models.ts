@@ -49,9 +49,6 @@ export interface MuebleInput {
 /** Payload enviado a /confirmar: el backend acepta 1/0 para techo inclinado. */
 export interface MuebleConfirmacionInput extends Omit<MuebleInput, 'techoInclinado'> {
   techoInclinado: number;
-  /** Valores ya mostrados en el wizard; se guardan tal cual en BD. */
-  costoFabricacionUnitario: number;
-  precioVentaSugerido: number;
 }
 
 export interface PrediccionResponse {
@@ -123,6 +120,8 @@ export interface CotizacionResumen {
   montoTotal: number;
   estado: string;
   motivo: string | null;
+  idUsuario?: number | null;
+  usuarioNombre?: string | null;
 }
 
 export interface PaginatedResponse<T> {
