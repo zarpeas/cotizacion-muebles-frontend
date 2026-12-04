@@ -16,7 +16,7 @@
   @if (cargando()) {
     <div class="estado-carga">
       <div class="spinner"></div>
-      <p>Cargando información de la cotización...</p>
+      <p>Cargando información de la estimación...</p>
     </div>
   } @else if (error()) {
     <div class="alert-error">{{ error() }}</div>
@@ -126,24 +126,19 @@
 
           <div class="card-body">
             <div class="fin-row">
-              <span class="label">Costo de fabricación unitario</span>
+              <span class="label">Costo de fabricación estimado</span>
               <span class="value">{{
-                c.costoFabricacion | currency: 'CLP' : 'symbol-narrow' : '1.0-0' : 'es-CL'
+                costoUnitarioActual()
+                  | currency: 'CLP' : 'symbol-narrow' : '1.0-0' : 'es-CL'
               }}</span>
             </div>
             <div class="fin-row">
               <span class="label">Markup aplicado</span>
-              <span class="value">×{{ c.markupAplicado }}</span>
+              <span class="value">{{ c.markupAplicado }}</span>
             </div>
             <div class="fin-row">
-              <span class="label">Confianza del modelo</span>
+              <span class="label">Margen de error promedio</span>
               <strong class="est-valor">{{ c.confianzaMl ?? 0 | number: '1.0-2' }}%</strong>
-            </div>
-            <div class="fin-row">
-              <span class="label">Error promedio del modelo (MAPE)</span>
-              <strong class="est-valor">
-                {{ cotizacion()?.errorPromedioMape ?? 0 | number: '1.2-2' }}%
-              </strong>
             </div>
 
             <div class="fin-row total-destacado">
@@ -204,10 +199,10 @@
               >
                 <path d="m5 12 5 5 9-10" />
               </svg>
-              Aceptar Cotización
+              Aceptar estimación
             </button>
             <button type="button" class="btn btn-peligro" (click)="abrirModalCancelar()">
-              Rechazar Cotización
+              Rechazar estimación
             </button>
           }
         </div>
@@ -221,25 +216,29 @@
   <div class="modal-overlay" (click)="cerrarModalCancelar()">
     <div class="modal-content" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h2>Cancelar cotización</h2>
+        <h2>Rechazar estimación</h2>
         <button class="close-btn" (click)="cerrarModalCancelar()">✕</button>
       </div>
 
       <div class="modal-body">
         <p>
-          ¿Estás seguro de que deseas cancelar la cotización
+          ¿Estás seguro de que deseas cancelar la estimación
           <strong>{{ cotizacion()?.numeroCotizacion }}</strong
           >?
         </p>
 
         <div class="field">
-          <label>Motivo de la cancelación <span class="req">*</span></label>
-          <textarea
+          <label>Motivo del rechazo<span class="req">*</span></label>
+          <select
+            data-testid="motivo-rechazo"
             [value]="cancelMotivo()"
-            (input)="cancelMotivo.set($any($event.target).value)"
-            placeholder="Ej: El cliente decidió no comprar, precio no competitivo..."
-            rows="3"
-          ></textarea>
+            (change)="cancelMotivo.set($any($event.target).value)"
+          >
+            <option value="">Selecciona un motivo</option>
+            @for (motivo of motivosRechazo; track motivo) {
+              <option [value]="motivo">{{ motivo }}</option>
+            }
+          </select>
         </div>
       </div>
 
@@ -250,7 +249,7 @@
           [disabled]="!cancelMotivo().trim()"
           (click)="confirmarCancelacion()"
         >
-          Confirmar Cancelación
+          Confirmar Rechazo
         </button>
       </div>
     </div>
@@ -268,7 +267,7 @@
 
       <div class="modal-body">
         <p>
-          Cotización <strong>{{ cotizacion()?.numeroCotizacion }}</strong
+          Estimación <strong>{{ cotizacion()?.numeroCotizacion }}</strong
           >. Modifica solo el costo de fabricación; el precio sugerido se recalculará con la regla
           de markup vigente y la confianza del modelo pasará a 0%.
         </p>
@@ -291,10 +290,10 @@
         <div class="resumen-edicion">
           <div class="fin-row">
             <span class="label">Markup aplicado</span>
-            <span class="value">×{{ cotizacion()?.markupAplicado }}</span>
+            <span class="value">{{ cotizacion()?.markupAplicado }}</span>
           </div>
           <div class="fin-row">
-            <span class="label">Confianza del modelo</span>
+            <span class="label">Margen de error promedio</span>
             <strong class="est-valor">0%</strong>
           </div>
           <div class="fin-row total-destacado">

@@ -4,7 +4,7 @@
     <div>
       <h1>Reportería comercial</h1>
       <p>
-        Análisis de cotizaciones, resultados y personalizaciones ·
+        Análisis de estimaciones, resultados y personalizaciones ·
         <strong>{{ rangoTexto() }}</strong>
       </p>
     </div>
@@ -48,7 +48,7 @@
           </svg>
         </span>
         <div class="r-kpi-txt">
-          <span class="r-kpi-label">Total de cotizaciones</span>
+          <span class="r-kpi-label">Total de estimaciones</span>
           <div class="r-kpi-row">
             <strong class="kpi-value">{{ stats()?.totalCotizaciones | number }}</strong>
             <span class="r-delta" [ngClass]="deltaClass('total')"
@@ -86,7 +86,7 @@
           </svg>
         </span>
         <div class="r-kpi-txt">
-          <span class="r-kpi-label">Cotizaciones ganadas</span>
+          <span class="r-kpi-label">Estimaciones ganadas</span>
           <div class="r-kpi-row">
             <strong class="kpi-value">{{ stats()?.totalAprobadas | number }}</strong>
             <span class="r-delta" [ngClass]="deltaClass('aprobadas')"
@@ -123,7 +123,7 @@
           </svg>
         </span>
         <div class="r-kpi-txt">
-          <span class="r-kpi-label">Cotizaciones rechazadas</span>
+          <span class="r-kpi-label">Estimaciones rechazadas</span>
           <div class="r-kpi-row">
             <strong class="kpi-value">{{ stats()?.totalRechazadas | number }}</strong>
             <span class="r-delta" [ngClass]="deltaClass('rechazadas')"
@@ -208,7 +208,7 @@
               <path d="M8 17v-5M13 17V8M18 17v-9"></path>
             </svg>
           </span>
-          Cotizaciones ganadas vs. rechazadas por mes
+          Estimaciones ganadas vs. rechazadas por mes
         </h2>
         <div class="custom-legend r-leg">
           <span><i class="dot rojo"></i> Ganadas</span>
@@ -216,7 +216,7 @@
         </div>
       </header>
       <div class="r-plotwrap">
-        <span class="r-ytitle">Nº de cotizaciones</span>
+        <span class="r-ytitle">Nº de estimaciones</span>
         <div class="r-plotcol">
           <div class="chart-wrapper">
             <canvas
@@ -246,7 +246,7 @@
               <path d="M8 17v-5M13 17V8M18 17v-9"></path>
             </svg>
           </span>
-          Motivos de rechazo de cotizaciones
+          Motivos de rechazo de estimaciones
         </h2>
         <a routerLink="/cotizaciones" class="r-btn-link">
           Ver detalle
@@ -272,7 +272,7 @@
           ></canvas>
           <div class="donut-center">
             <strong>{{ stats()?.totalRechazadas }}</strong>
-            <span>cotizaciones<br />rechazadas</span>
+            <span>estimaciones<br />rechazadas</span>
           </div>
         </div>
         <ul class="motivos-list">
@@ -312,7 +312,7 @@
       </header>
       <div class="table-header-cols">
         <span>Producto / Familia</span>
-        <span class="text-right">Nº de cotizaciones</span>
+        <span class="text-right">Nº de estimaciones</span>
         <span></span>
         <span class="text-right">% del total</span>
       </div>
@@ -353,7 +353,7 @@
       </header>
       <div class="table-header-cols">
         <span>Característica</span>
-        <span class="text-right">Nº de cotizaciones</span>
+        <span class="text-right">Nº de estimaciones</span>
         <span></span>
         <span class="text-right">% del total</span>
       </div>
@@ -389,7 +389,7 @@
             <path d="M14 2v6h6M8 13h8M8 17h8"></path>
           </svg>
         </span>
-        Últimas cotizaciones
+        Últimas estimaciones
       </h2>
       <a routerLink="/cotizaciones" class="r-btn-link">
         Ver todas
@@ -409,7 +409,7 @@
       <table class="tabla-cotizaciones r-tabla">
         <thead>
           <tr>
-            <th>Nº cotización</th>
+            <th>Nº estimación</th>
             <th>Fecha</th>
             <th>Cliente</th>
             <th>Producto / Familia</th>

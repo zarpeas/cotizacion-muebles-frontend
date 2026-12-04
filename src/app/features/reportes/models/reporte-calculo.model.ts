@@ -26,8 +26,15 @@ export interface FiltrosReporte {
   periodo: string;
 }
 
-/** Paleta de la dona de motivos y de la lista de motivos. */
-export const COLORES_MOTIVOS: string[] = ['#c8102e', '#e8506a', '#f08a9b', '#b9b4c9', '#e4e9f6'];
+/** Paleta de la dona de motivos y de la lista de motivos (una por cada motivo de la lista cerrada). */
+export const COLORES_MOTIVOS: string[] = [
+  '#c8102e',
+  '#e8506a',
+  '#f08a9b',
+  '#b9b4c9',
+  '#e4e9f6',
+  '#7a6f8f',
+];
 
 /** Respuesta de `/api/reportes`, alineada con `ReportesDTO` del backend. */
 export interface ReportesDTO {

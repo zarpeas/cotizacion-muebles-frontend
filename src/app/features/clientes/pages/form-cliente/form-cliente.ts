@@ -20,6 +20,7 @@ export class FormCliente implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
   readonly modoEdicion = signal(false);
   readonly idCliente = signal<number | null>(null);
@@ -96,9 +97,15 @@ export class FormCliente implements OnInit {
       : this.clienteService.crear({ ...payload, estado: true });
 
     request$.subscribe({
-      next: () => {
+      next: (cliente: Cliente) => {
         this.toast.success(this.modoEdicion() ? 'Cliente actualizado' : 'Cliente registrado');
-        this.router.navigate(['/clientes']);
+        if (!this.modoEdicion() && this.returnUrl === '/cotizaciones/nueva') {
+          this.router.navigate([this.returnUrl], {
+            queryParams: { clienteId: cliente.idCliente },
+          });
+        } else {
+          this.router.navigate(['/clientes']);
+        }
       },
       error: (err: unknown) => {
         this.errorMsg.set('Error al guardar: ' + mensajeError(err));
