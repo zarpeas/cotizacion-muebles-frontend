@@ -102,7 +102,8 @@ export interface CotizacionDetalle {
   cantidadPuertas: number;
   cantidadBandejas: number;
   techoInclinado: boolean;
-  costoFabricacion: number;
+  costoFabricacionUni?: number;
+  costoFabricacion: number | null;
   markupAplicado: number;
   confianzaMl: number;
   precioVentaSugerido: number;

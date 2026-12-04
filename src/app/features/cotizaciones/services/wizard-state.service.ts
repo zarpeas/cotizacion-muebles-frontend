@@ -90,11 +90,8 @@ export class WizardStateService {
     return '(más de 10 unidades)';
   });
 
-  readonly precioUnitario = computed(() => this.costoUnitario() * this.markupActual());
-  readonly costoFabricacionTotal = computed(() => this.costoUnitario() * this.cantidad());
-  readonly precioSugeridoTotal = computed(
-    () => this.costoFabricacionTotal() * this.markupActual(),
-  );
+  // El precio sugerido es unitario × markup: la cantidad no interviene en el precio.
+  readonly precioSugerido = computed(() => this.costoUnitario() * this.markupActual());
   readonly aplicaDescuento = computed(() => this.cantidad() > 10);
 
   // ============ HELPERS PARA EL HTML ============
@@ -414,9 +411,8 @@ export class WizardStateService {
   // ============ ML Y GUARDADO ============
 
   /** Payload compartido: el backend compara /predecir y /confirmar campo por campo. */
-  private payloadNormalizado(): MuebleInput {
+  private payloadCompartido(): MuebleInput {
     const f = this.form();
-    const esSinPuerta = this.isSinPuerta();
     return {
       ...f,
       idCategoriaProducto: f.idCategoriaProducto || this.getId(this.categorias()[0]),
@@ -424,16 +420,13 @@ export class WizardStateService {
       idCerradura: f.idCerradura || this.getId(this.cerraduras()[0]),
       idTipoPuerta: f.idTipoPuerta || this.getId(this.tiposPuerta()[0]),
       idEspesor: f.idEspesor || this.getId(this.espesores()[0]),
-      cantidad: this.cantidad(),
-      cantidadPuertas: esSinPuerta ? 0 : f.cantidadPuertas || 1,
-      cantidadCasilleros: esSinPuerta ? f.cantidadCasilleros || 1 : 0,
     };
   }
 
   predecir(): void {
     if (!this.validarDimensiones()) return;
 
-    const payload = this.payloadNormalizado();
+    const payload = this.payloadCompartido();
 
     if (
       !payload.idCategoriaProducto ||
@@ -468,7 +461,7 @@ export class WizardStateService {
       return;
     }
     if (!this.prediccion()) {
-      this.error.set('Debe calcular la cotización antes de guardar.');
+      this.error.set('Debe calcular la estimación antes de guardar.');
       return;
     }
 
@@ -476,7 +469,7 @@ export class WizardStateService {
     this.error.set(null);
 
     const payload: MuebleConfirmacionInput = {
-      ...this.payloadNormalizado(),
+      ...this.payloadCompartido(),
       techoInclinado: this.form().techoInclinado ? 1 : 0,
     };
 

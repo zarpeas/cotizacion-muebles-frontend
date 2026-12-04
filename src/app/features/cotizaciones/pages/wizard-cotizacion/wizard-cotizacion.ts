@@ -1,7 +1,7 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { WizardStateService } from '../../services/wizard-state.service';
 import { Cliente } from '../../../clientes/models/cliente.model';
 import { MuebleInput } from '../../models/cotizacion.models';
@@ -18,6 +18,7 @@ type CampoCantidad = 'cantidad' | 'cantidadPuertas' | 'cantidadBandejas' | 'cant
 })
 export class WizardCotizacion implements OnInit {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly state = inject(WizardStateService);
 
   readonly pasos = [
@@ -73,12 +74,35 @@ export class WizardCotizacion implements OnInit {
   readonly costoUnitario = this.state.costoUnitario;
   readonly markupActual = this.state.markupActual;
   readonly etiquetaMarkup = this.state.etiquetaMarkup;
-  readonly precioUnitario = this.state.precioUnitario;
-  readonly precioSugeridoTotal = this.state.precioSugeridoTotal;
+  readonly precioSugerido = this.state.precioSugerido;
   readonly aplicaDescuento = this.state.aplicaDescuento;
+
+  readonly infoActiva = signal<string | null>(null);
+  readonly infoTextos: Record<string, string> = {
+    cantidad:
+      'Cantidad de unidades definida en el paso Producto.',
+    costoML:
+      'Costo estimado por el modelo de Machine Learning.',
+    markup: 'Margen aplicado sobre el costo de fabricación según la cantidad de unidades.',
+    precio:
+      'Costo de fabricación estimado por el markup aplicado.',
+    descuento:
+      'El descuento sugerido solo aplica a estimaciones cuando es de más de 10 unidades.',
+    confianza:
+      'Qué tan seguro está el modelo de la estimación de costo.',
+  };
+
+  readonly mostrarInfo = (clave: string): void => this.infoActiva.set(clave);
+  readonly ocultarInfo = (): void => this.infoActiva.set(null);
 
   readonly iniciales = this.state.iniciales;
   readonly getId = (obj: unknown): number => this.state.getId(obj);
+
+  /**
+   * El catálogo `bases` trae "Zócalo" y "Patas". Cada opción necesita su propio ícono:
+   * el zócalo es una moldura horizontal y las patas son dos apoyos verticales.
+   */
+  readonly esPatas = (nombre: string | null | undefined): boolean => /pata/i.test(nombre ?? '');
 
   readonly irA = (n: number): void => this.state.irA(n);
   readonly siguiente = (): void => this.state.siguiente();
@@ -104,9 +128,19 @@ export class WizardCotizacion implements OnInit {
 
   ngOnInit(): void {
     this.state.inicializar();
+    const idCliente = Number(this.route.snapshot.queryParamMap.get('clienteId'));
+    if (idCliente > 0) {
+      this.state.seleccionarClientePorId(idCliente);
+    }
   }
 
   irAlListado(): void {
     this.router.navigate(['/cotizaciones']);
+  }
+
+  irACrearCliente(): void {
+    this.router.navigate(['/clientes/nuevo'], {
+      queryParams: { returnUrl: '/cotizaciones/nueva' },
+    });
   }
 }

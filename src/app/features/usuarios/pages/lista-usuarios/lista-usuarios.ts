@@ -7,6 +7,7 @@ import { Usuario } from '../../models/usuario.model';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { iniciales as inicialesNombre } from '../../../../shared/utils/estado.utils';
+import { mensajeError } from '../../../../shared/utils/error.utils';
 
 @Component({
   selector: 'app-lista-usuarios',
@@ -93,7 +94,7 @@ export class ListaUsuarios implements OnInit {
         this.cargarUsuarios();
       },
       error: (err) => {
-        this.toast.error(err?.error?.message || 'Error al cambiar el estado del usuario');
+        this.toast.error(mensajeError(err, 'Error al cambiar el estado del usuario'));
       },
     });
   }

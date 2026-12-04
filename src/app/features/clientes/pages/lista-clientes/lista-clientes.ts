@@ -7,6 +7,7 @@ import { ClienteService } from '../../services/cliente';
 import { ConfirmService } from '../../../../shared/services/confirm.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { iniciales } from '../../../../shared/utils/estado.utils';
+import { mensajeError } from '../../../../shared/utils/error.utils';
 import { Cliente } from '../../models/cliente.model';
 
 type EstadoFiltro = 'todos' | 'activos' | 'inactivos';
@@ -49,7 +50,7 @@ export class ListaClientes implements OnInit {
         this.cargando.set(false);
       },
       error: (err) => {
-        this.errorMsg.set('Error al cargar clientes: ' + (err?.error?.message ?? err.message));
+        this.errorMsg.set('Error al cargar clientes: ' + mensajeError(err, 'no se pudo conectar con el servidor'));
         this.cargando.set(false);
       },
     });
@@ -176,7 +177,7 @@ export class ListaClientes implements OnInit {
         this.cargar();
       },
       error: (err) => {
-        this.toast.error('Error al eliminar: ' + (err?.error?.message ?? err.message));
+        this.toast.error('Error al eliminar: ' + mensajeError(err, 'no se pudo eliminar el cliente'));
       },
     });
   }

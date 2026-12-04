@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CotizacionService } from '../../services/cotizacion';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { CotizacionDetalle } from '../../models/cotizacion.models';
+import { MOTIVOS_RECHAZO } from '../../models/motivos-rechazo';
 import { mensajeError } from '../../../../shared/utils/error.utils';
 import {
   claseEstado,
@@ -34,6 +35,7 @@ export class DetalleCotizacion implements OnInit {
 
   readonly showCancelModal = signal(false);
   readonly cancelMotivo = signal('');
+  readonly motivosRechazo = MOTIVOS_RECHAZO;
 
   // Reestimación manual (solo cotizaciones pendientes)
   readonly showEditarModal = signal(false);
@@ -48,7 +50,24 @@ export class DetalleCotizacion implements OnInit {
     const costo = this.costoEditado();
     const markup = Number(this.cotizacion()?.markupAplicado ?? 0);
     if (costo === null || !Number.isFinite(costo) || markup <= 0) return null;
+    // El precio sugerido es unitario × markup; la cantidad no interviene.
     return Math.round(costo * markup);
+  });
+
+  // `costo_fabricacion` guarda el total (unitario × cantidad) al crear la cotización y,
+  // tras una reestimación, el monto editado (unitario). `costo_fabricacion_uni` conserva
+  // siempre el estimado ML original. El resumen muestra un único "costo estimado": el
+  // vigente en la base de datos, de modo que una edición se refleja al recargar.
+  readonly costoUnitarioActual = computed(() => {
+    const c = this.cotizacion();
+    if (!c) return null;
+    const mlUnit = c.costoFabricacionUni;
+    const fabricacion = c.costoFabricacion;
+    const cantidad = Math.max(1, Number(c.cantidad ?? 1));
+    if (mlUnit == null) return fabricacion ?? null;
+    if (fabricacion == null) return mlUnit;
+    const esCreacion = Math.abs(Number(fabricacion) - Number(mlUnit) * cantidad) < 1;
+    return esCreacion ? mlUnit : fabricacion;
   });
 
   ngOnInit(): void {
@@ -70,7 +89,7 @@ export class DetalleCotizacion implements OnInit {
         this.cargando.set(false);
       },
       error: (err: unknown) => {
-        this.error.set('No se pudo cargar la cotización. ' + mensajeError(err));
+        this.error.set('No se pudo cargar la estimación. ' + mensajeError(err));
         this.cargando.set(false);
       },
     });
@@ -88,7 +107,7 @@ export class DetalleCotizacion implements OnInit {
     if (!c) return;
     this.cotizacionService.aceptar(c.idCotizacion).subscribe({
       next: () => {
-        this.toast.success('Cotización aceptada correctamente');
+        this.toast.success('Estimación aceptada correctamente');
         this.cargarDetalle(c.idCotizacion);
       },
       error: (err: unknown) => this.toast.error('Error al aceptar: ' + mensajeError(err)),
@@ -98,7 +117,7 @@ export class DetalleCotizacion implements OnInit {
   abrirEdicionEstimacion(): void {
     const c = this.cotizacion();
     if (!c || !this.puedeEditarEstimacion()) return;
-    this.costoEditado.set(Number(c.costoFabricacion ?? 0));
+    this.costoEditado.set(Number(this.costoUnitarioActual() ?? 0));
     this.showEditarModal.set(true);
   }
 
@@ -158,7 +177,7 @@ export class DetalleCotizacion implements OnInit {
     }
     this.cotizacionService.cancelar(c.idCotizacion, this.cancelMotivo()).subscribe({
       next: () => {
-        this.toast.success('Cotización rechazada correctamente');
+        this.toast.success('Estimación rechazada correctamente');
         this.cerrarModalCancelar();
         this.cargarDetalle(c.idCotizacion);
       },

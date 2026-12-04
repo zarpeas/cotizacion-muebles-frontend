@@ -8,8 +8,11 @@ import {
   claseEstado,
   formatoEstado as formatoEstadoUtil,
   iniciales,
+  tonoEstado as tonoEstadoUtil,
 } from '../../../../shared/utils/estado.utils';
+import { mensajeError } from '../../../../shared/utils/error.utils';
 import { CotizacionResumen } from '../../models/cotizacion.models';
+import { MOTIVOS_RECHAZO } from '../../models/motivos-rechazo';
 
 type EstadoFiltro = 'todos' | 'pendiente' | 'aprobado' | 'rechazada' | 'cancelada';
 
@@ -33,6 +36,7 @@ export class ListaCotizaciones implements OnInit {
   readonly filtro = signal<string>('');
   readonly estadoFiltro = signal<EstadoFiltro>('todos');
   readonly familiaFiltro = signal<string>('todas');
+  readonly usuarioFiltro = signal<number | null>(null);
 
   // ============ PAGINACIÓN ============
   readonly paginaActual = signal(1);
@@ -41,6 +45,7 @@ export class ListaCotizaciones implements OnInit {
   // ============ MODAL DE CANCELACIÓN ============
   readonly showCancelModal = signal(false);
   readonly cancelMotivo = signal('');
+  readonly motivosRechazo = MOTIVOS_RECHAZO;
   readonly cotizacionACancelar = signal<CotizacionResumen | null>(null);
 
   ngOnInit(): void {
@@ -57,7 +62,7 @@ export class ListaCotizaciones implements OnInit {
         this.cargando.set(false);
       },
       error: (err) => {
-        this.error.set('Error al cargar cotizaciones: ' + (err?.error?.message ?? err.message));
+        this.error.set('Error al cargar estimaciones: ' + (err?.error?.message ?? err.message));
         this.cargando.set(false);
       },
     });
@@ -90,6 +95,18 @@ export class ListaCotizaciones implements OnInit {
     return Array.from(set).sort();
   });
 
+  readonly usuariosAsignados = computed(() => {
+    const usuarios = new Map<number, string>();
+    for (const c of this.cotizaciones()) {
+      if (c.idUsuario != null) {
+        usuarios.set(c.idUsuario, c.usuarioNombre || 'Sin nombre');
+      }
+    }
+    return Array.from(usuarios, ([idUsuario, nombre]) => ({ idUsuario, nombre })).sort((a, b) =>
+      a.nombre.localeCompare(b.nombre),
+    );
+  });
+
   // ============ Filtros ============
   onFiltro(event: Event): void {
     this.filtro.set((event.target as HTMLInputElement).value.toLowerCase().trim());
@@ -106,11 +123,18 @@ export class ListaCotizaciones implements OnInit {
     this.paginaActual.set(1);
   }
 
+  onUsuarioChange(event: Event): void {
+    const valor = (event.target as HTMLSelectElement).value;
+    this.usuarioFiltro.set(valor ? Number(valor) : null);
+    this.paginaActual.set(1);
+  }
+
   readonly filtrados = computed(() => {
     let lista = this.cotizaciones();
     const q = this.filtro();
     const ef = this.estadoFiltro();
     const ff = this.familiaFiltro();
+    const uf = this.usuarioFiltro();
 
     if (ef !== 'todos') {
       lista = lista.filter((c) => {
@@ -120,6 +144,9 @@ export class ListaCotizaciones implements OnInit {
     }
     if (ff !== 'todas') {
       lista = lista.filter((c) => c.productoFamilia === ff);
+    }
+    if (uf !== null) {
+      lista = lista.filter((c) => c.idUsuario === uf);
     }
     if (!q) return lista;
 
@@ -194,6 +221,9 @@ export class ListaCotizaciones implements OnInit {
   readonly formatoEstado = formatoEstadoUtil;
   readonly estadoClass = (estado: string): string => claseEstado(estado);
 
+  /** Solo una cotización pendiente puede rechazarse; el resto ya tiene un estado final. */
+  readonly esPendiente = (estado?: string | null): boolean => tonoEstadoUtil(estado) === 'pendiente';
+
   // ============ Modal de Cancelación ============
   abrirModalCancelar(c: CotizacionResumen, event: Event): void {
     event.stopPropagation();
@@ -220,12 +250,12 @@ export class ListaCotizaciones implements OnInit {
 
     this.cotizacionService.cancelar(c.idCotizacion, this.cancelMotivo()).subscribe({
       next: () => {
-        this.toast.success('Cotización rechazada correctamente');
+        this.toast.success('Estimación rechazada correctamente');
         this.cerrarModalCancelar();
         this.cargar();
       },
       error: (err) => {
-        this.toast.error('Error al rechazar: ' + (err?.error?.message ?? err.message));
+        this.toast.error('Error al rechazar: ' + mensajeError(err, 'no se pudo rechazar la estimación'));
       },
     });
   }

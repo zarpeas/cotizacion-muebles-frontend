@@ -31,7 +31,7 @@ export class Dashboard implements OnInit {
   readonly barChartData = signal<ChartData<'bar'>>({
     labels: [],
     datasets: [
-      { data: [], label: 'Cotizaciones', backgroundColor: '#c8102e', borderRadius: 8, barPercentage: 0.7 },
+      { data: [], label: 'Estimaciones', backgroundColor: '#c8102e', borderRadius: 8, barPercentage: 0.7 },
       { data: [], label: 'Aprobadas',    backgroundColor: '#ffb8c4', borderRadius: 8, barPercentage: 0.7 },
     ],
   });
@@ -76,7 +76,7 @@ export class Dashboard implements OnInit {
         this.barChartData.set({
           labels: data.porMes.map(m => m.mes),
           datasets: [
-            { data: data.porMes.map(m => m.cotizaciones), label: 'Cotizaciones', backgroundColor: '#c8102e', borderRadius: 8, barPercentage: 0.7 },
+            { data: data.porMes.map(m => m.cotizaciones), label: 'Estimaciones', backgroundColor: '#c8102e', borderRadius: 8, barPercentage: 0.7 },
             { data: data.porMes.map(m => m.aceptadas), label: 'Aprobadas', backgroundColor: '#ffb8c4', borderRadius: 8, barPercentage: 0.7 },
           ],
         });

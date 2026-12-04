@@ -3,7 +3,7 @@
   <div class="dash-header">
     <div>
       <h1>¡Hola, {{ nombreAsesor() }}! 👋</h1>
-      <p>Bienvenido al sistema inteligente de cotización de Movilockers.</p>
+      <p>Bienvenido al sistema inteligente de estimación de Movilockers.</p>
     </div>
     <a routerLink="/cotizaciones/nueva" class="btn btn-primary">
       <svg
@@ -17,7 +17,7 @@
       >
         <path d="M12 5v14M5 12h14" />
       </svg>
-      Nueva cotización
+      Nueva estimación
     </a>
   </div>
 
@@ -77,7 +77,7 @@
           </div>
         </div>
         <div class="kpi-value">{{ s.cotizacionesMes }}</div>
-        <div class="kpi-label">Cotizaciones del mes</div>
+        <div class="kpi-label">Estimaciones del mes</div>
         <div class="kpi-sparkline">
           <svg viewBox="0 0 100 20" preserveAspectRatio="none">
             <polyline
@@ -107,7 +107,7 @@
           </div>
         </div>
         <div class="kpi-value">{{ s.totalCotizaciones | number }}</div>
-        <div class="kpi-label">Cotizaciones totales</div>
+        <div class="kpi-label">Estimaciones totales</div>
         <div class="kpi-sparkline">
           <svg viewBox="0 0 100 20" preserveAspectRatio="none">
             <polyline
@@ -157,7 +157,7 @@
       <div class="chart-card">
         <div class="chart-header">
           <div>
-            <h2>Evolución de cotizaciones</h2>
+            <h2>Evolución de estimaciones</h2>
             <p class="chart-subtitle">Últimos 6 meses</p>
           </div>
         </div>
@@ -188,14 +188,14 @@
     <div class="recientes-card">
       <div class="recientes-header">
         <div>
-          <h2>Cotizaciones recientes</h2>
+          <h2>Estimaciones recientes</h2>
           <p class="chart-subtitle">Últimas 5 actividades</p>
         </div>
         <a routerLink="/cotizaciones" class="link-ver">Ver todas →</a>
       </div>
 
       @if (s.cotizacionesRecientes.length === 0) {
-        <div class="placeholder">No hay cotizaciones registradas.</div>
+        <div class="placeholder">No hay estimaciones registradas.</div>
       } @else {
         <div class="timeline">
           @for (c of s.cotizacionesRecientes; track c.idCotizacion) {

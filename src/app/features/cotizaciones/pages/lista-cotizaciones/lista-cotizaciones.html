@@ -2,8 +2,8 @@
   <!-- HEADER -->
   <div class="page-header">
     <div>
-      <h1>Cotizaciones</h1>
-      <p>Consulta y administra las cotizaciones generadas.</p>
+      <h1>Estimaciones</h1>
+      <p>Consulta y administra las estimaciones generadas.</p>
     </div>
     <a class="btn btn-primary" routerLink="/cotizaciones/nueva">
       <svg
@@ -16,7 +16,7 @@
       >
         <path d="M12 5v14M5 12h14" />
       </svg>
-      Nueva cotización
+      Nueva estimación
     </a>
   </div>
 
@@ -42,7 +42,7 @@
       </div>
       <div class="kpi-info">
         <div class="kpi-value">{{ totalCotizaciones() }}</div>
-        <div class="kpi-label">Total de cotizaciones</div>
+        <div class="kpi-label">Total de estimaciones</div>
       </div>
     </div>
 
@@ -126,7 +126,7 @@
         </svg>
         <input
           type="text"
-          placeholder="Buscar por N° de cotización, cliente o familia..."
+          placeholder="Buscar por N° de estimación, cliente o familia..."
           (input)="onFiltro($event)"
         />
       </div>
@@ -144,21 +144,29 @@
           <option [value]="f">{{ f }}</option>
         }
       </select>
+
+      <select class="filter-select" data-testid="filtro-usuario" (change)="onUsuarioChange($event)">
+        <option value="">Todos los usuarios</option>
+        @for (u of usuariosAsignados(); track u.idUsuario) {
+          <option [value]="u.idUsuario">{{ u.nombre }}</option>
+        }
+      </select>
     </div>
 
     <!-- TABLA -->
     @if (cargando()) {
-      <div class="placeholder">Cargando cotizaciones...</div>
+      <div class="placeholder">Cargando estimaciones...</div>
     } @else if (filtrados().length === 0) {
-      <div class="placeholder">No se encontraron cotizaciones.</div>
+      <div class="placeholder">No se encontraron estimaciones.</div>
     } @else {
       <div class="tabla-scroll">
         <table class="tabla">
           <thead>
             <tr>
-              <th>N° cotización</th>
+              <th>N° estimación</th>
               <th>Fecha</th>
               <th>Cliente</th>
+              <th>Usuario asignado</th>
               <th>Producto / Familia</th>
               <th class="num">Monto</th>
               <th>Estado</th>
@@ -181,6 +189,7 @@
                     <span class="cliente-nombre">{{ c.clienteNombre || '—' }}</span>
                   </div>
                 </td>
+                <td class="usuario-cell">{{ c.usuarioNombre || '—' }}</td>
                 <td>
                   {{ c.productoFamilia || '—' }}
                 </td>
@@ -218,11 +227,11 @@
                       <circle cx="12" cy="12" r="3" />
                     </svg>
                   </a>
-                  @if (c.estado?.toLowerCase() !== 'cancelada') {
+                  @if (esPendiente(c.estado)) {
                     <button
                       class="action-btn danger"
                       (click)="abrirModalCancelar(c, $event)"
-                      title="Cancelar cotización"
+                      title="Rechazar estimación"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -250,7 +259,7 @@
         <div class="showing">
           Mostrando <strong>{{ rangoMostrado().inicio }}</strong> –
           <strong>{{ rangoMostrado().fin }}</strong> de
-          <strong>{{ rangoMostrado().total }}</strong> cotizaciones
+          <strong>{{ rangoMostrado().total }}</strong> estimaciones
         </div>
 
         @if (totalPaginas() > 1) {
@@ -304,25 +313,29 @@
     <div class="modal-overlay" (click)="cerrarModalCancelar()">
       <div class="modal-content" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h2>Rechazar cotización</h2>
+          <h2>Rechazar estimación</h2>
           <button class="close-btn" (click)="cerrarModalCancelar()">✕</button>
         </div>
 
         <div class="modal-body">
           <p>
-            ¿Estás seguro de que deseas rechazar la cotización
+            ¿Estás seguro de que deseas rechazar la estimación
             <strong>{{ cotizacionACancelar()?.numeroCotizacion }}</strong
             >?
           </p>
 
           <div class="field">
             <label>Motivo del rechazo <span class="req">*</span></label>
-            <textarea
+            <select
+              data-testid="motivo-rechazo"
               [value]="cancelMotivo()"
-              (input)="cancelMotivo.set($any($event.target).value)"
-              placeholder="Ej: El cliente decidió no comprar, precio no competitivo, error en las medidas..."
-              rows="3"
-            ></textarea>
+              (change)="cancelMotivo.set($any($event.target).value)"
+            >
+              <option value="">Selecciona un motivo</option>
+              @for (motivo of motivosRechazo; track motivo) {
+                <option [value]="motivo">{{ motivo }}</option>
+              }
+            </select>
           </div>
         </div>
 

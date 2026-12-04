@@ -2,8 +2,8 @@
   <!-- HEADER -->
   <div class="page-header">
     <div>
-      <h1>Nueva cotización</h1>
-      <p>Completa los pasos para generar una cotización inteligente.</p>
+      <h1>Nueva estimación</h1>
+      <p>Completa los pasos para generar una estimación inteligente.</p>
     </div>
     <button class="btn-cerrar" type="button" (click)="irAlListado()">
       <svg
@@ -106,6 +106,13 @@
                 <div class="dropdown-item muted">Cargando clientes...</div>
               } @else if (clientesFiltrados().length === 0) {
                 <div class="dropdown-item muted">Sin resultados</div>
+                <button
+                  type="button"
+                  class="dropdown-item crear-cliente"
+                  (click)="irACrearCliente()"
+                >
+                  Crear nuevo cliente
+                </button>
               } @else {
                 @for (c of clientesFiltrados(); track c.idCliente) {
                   <div class="dropdown-item" (click)="seleccionarCliente(c)">
@@ -174,7 +181,6 @@
         <section class="panel">
           <div class="panel-head"><h3>Producto</h3></div>
           <div class="panel-grid prod">
-            <!-- Categoría -->
             <div class="field">
               <label>Categoría del producto</label>
               <select
@@ -188,7 +194,6 @@
               </select>
             </div>
 
-            <!-- Cantidad -->
             <div class="field">
               <label>Cantidad</label>
               <div class="stepper">
@@ -203,7 +208,6 @@
               </div>
             </div>
 
-            <!-- Código de familia -->
             <div class="field" style="grid-column: 1 / -1">
               <label>Código de familia</label>
               <input
@@ -388,11 +392,28 @@
                   [value]="getId(base)"
                   (ngModelChange)="setId('idBase', $event)"
                 />
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <rect x="5" y="2.5" width="14" height="14.5" rx="1.2" />
-                  <path d="M5 9.5h14" />
-                  <rect x="6.5" y="17" width="11" height="4.5" rx=".6" />
-                </svg>
+                @if (esPatas(base.nombre)) {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="4" y="3" width="16" height="12" rx="1.2" />
+                    <path d="M14.5 3v12" />
+                    <path d="M6.5 15 5.5 21.5h3L9.2 15" />
+                    <path d="M14.8 15l.7 6.5h3L17.5 15" />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="5" y="2.5" width="14" height="14.5" rx="1.2" />
+                    <path d="M5 9.5h14" />
+                    <rect x="6.5" y="17" width="11" height="4.5" rx=".6" />
+                  </svg>
+                }
+
                 <span class="opcion-texto">{{ base.nombre }}</span>
                 <span class="opcion-check"></span>
               </label>
@@ -617,11 +638,9 @@
         <!-- FLUJO PASO 3: ML(Rojo) y Reglas(Gris) -->
         <div class="flujo">
           <div class="flujo-caja ml">
-            <span class="flujo-icono"
-              ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="4" y="4" width="16" height="16" rx="2" />
-                <rect x="9" y="9" width="6" height="6" /></svg
-            ></span>
+            <span class="flujo-icono">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg>
+            </span>
             <div>
               <strong>ML</strong><span class="flujo-sub">→ costo estimado</span>
               <p>
@@ -652,6 +671,34 @@
         </div>
 
         <div class="estimacion">
+          <div class="est-fila">
+            <span class="est-icono"
+              ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+                <path d="m3 8 9 5 9-5M12 13v8" /></svg
+            ></span>
+            <span class="est-label">Cantidad</span>
+            <strong class="est-valor"
+              >{{ cantidad() }} {{ cantidad() === 1 ? '' : 'unidades' }}</strong
+            >
+            <button
+              type="button"
+              class="est-info"
+              data-info="cantidad"
+              [attr.aria-expanded]="infoActiva() === 'cantidad'"
+              (mouseenter)="mostrarInfo('cantidad')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('cantidad')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('cantidad')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'cantidad') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['cantidad'] }}</span>
+              }
+            </button>
+          </div>
+
           <!-- 1. Costo ML (DESTACADO EN ROJO) -->
           <div class="est-fila destacada">
             <span class="est-icono"
@@ -665,7 +712,22 @@
             <strong class="est-valor">{{
               costoUnitario() | currency: 'CLP' : 'symbol-narrow' : '1.0-0' : 'es-CL'
             }}</strong>
-            <button type="button" class="est-info">i</button>
+            <button
+              type="button"
+              class="est-info"
+              data-info="costoML"
+              [attr.aria-expanded]="infoActiva() === 'costoML'"
+              (mouseenter)="mostrarInfo('costoML')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('costoML')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('costoML')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'costoML') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['costoML'] }}</span>
+              }
+            </button>
           </div>
 
           <!-- 2. Markup (Normal) -->
@@ -678,7 +740,21 @@
               >Markup aplicado<small>{{ etiquetaMarkup() }}</small></span
             >
             <strong class="est-valor">{{ markupActual() }}</strong>
-            <button type="button" class="est-info">i</button>
+            <button
+              type="button"
+              class="est-info"
+              data-info="markup"
+              [attr.aria-expanded]="infoActiva() === 'markup'"
+              (mouseenter)="mostrarInfo('markup')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('markup')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('markup')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'markup') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['markup'] }}</span>
+              }
+            </button>
           </div>
 
           <!-- 3. Precio Venta (NORMAL/GRIS) -->
@@ -689,11 +765,26 @@
                   d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"
                 /></svg
             ></span>
-            <span class="est-label">Precio de venta sugerido<small>(por unidad)</small></span>
+            <span class="est-label">Precio de venta sugerido</span>
             <strong class="est-valor">{{
-              precioUnitario() | currency: 'CLP' : 'symbol-narrow' : '1.0-0' : 'es-CL'
+              precioSugerido() | currency: 'CLP' : 'symbol-narrow' : '1.0-0' : 'es-CL'
             }}</strong>
-            <button type="button" class="est-info">i</button>
+            <button
+              type="button"
+              class="est-info"
+              data-info="precio"
+              [attr.aria-expanded]="infoActiva() === 'precio'"
+              (mouseenter)="mostrarInfo('precio')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('precio')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('precio')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'precio') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['precio'] }}</span>
+              }
+            </button>
           </div>
         </div>
 
@@ -722,13 +813,10 @@
         </div>
 
         <div class="est-nota">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4M12 8h.01" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
           <p>
             El markup se aplica sobre el costo de fabricación estimado. Las condiciones comerciales
-            adicionales se muestran en el resumen final de la cotización.
+            adicionales se muestran en el resumen final de la estimación.
           </p>
         </div>
       } @else {
@@ -748,7 +836,7 @@
             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
           </svg>
         </div>
-        Resumen de la cotización
+        Resumen de la estimación
       </h2>
 
       <div class="resumen-grid">
@@ -849,11 +937,9 @@
       <!-- FLUJO PASO 4: ML(Gris) y Reglas(Rojo) -->
       <div class="flujo">
         <div class="flujo-caja ml-gris">
-          <span class="flujo-icono"
-            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="4" y="4" width="16" height="16" rx="2" />
-              <rect x="9" y="9" width="6" height="6" /></svg
-          ></span>
+          <span class="flujo-icono">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg>
+          </span>
           <div>
             <strong>ML</strong><span class="flujo-sub">→ costo estimado</span>
             <p>
@@ -898,7 +984,22 @@
             <strong class="est-valor">{{
               costoUnitario() | currency: 'CLP' : 'symbol-narrow' : '1.0-0' : 'es-CL'
             }}</strong>
-            <button type="button" class="est-info">i</button>
+            <button
+              type="button"
+              class="est-info"
+              data-info="costoML"
+              [attr.aria-expanded]="infoActiva() === 'costoML'"
+              (mouseenter)="mostrarInfo('costoML')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('costoML')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('costoML')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'costoML') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['costoML'] }}</span>
+              }
+            </button>
           </div>
 
           <div class="est-fila">
@@ -909,8 +1010,23 @@
             <span class="est-label"
               >Markup aplicado<small>{{ etiquetaMarkup() }}</small></span
             >
-            <strong class="est-valor">×{{ markupActual() }}</strong>
-            <button type="button" class="est-info">i</button>
+            <strong class="est-valor">{{ markupActual() }}</strong>
+            <button
+              type="button"
+              class="est-info"
+              data-info="markup"
+              [attr.aria-expanded]="infoActiva() === 'markup'"
+              (mouseenter)="mostrarInfo('markup')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('markup')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('markup')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'markup') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['markup'] }}</span>
+              }
+            </button>
           </div>
 
           <div class="est-fila destacada">
@@ -921,11 +1037,26 @@
                 />
                 <circle cx="7" cy="7" r="1" /></svg
             ></span>
-            <span class="est-label">Precio de venta sugerido<small>(por unidad)</small></span>
+            <span class="est-label">Precio de venta sugerido</span>
             <strong class="est-valor">{{
-              precioUnitario() | currency: 'CLP' : 'symbol-narrow' : '1.0-0' : 'es-CL'
+              precioSugerido() | currency: 'CLP' : 'symbol-narrow' : '1.0-0' : 'es-CL'
             }}</strong>
-            <button type="button" class="est-info">i</button>
+            <button
+              type="button"
+              class="est-info"
+              data-info="precio"
+              [attr.aria-expanded]="infoActiva() === 'precio'"
+              (mouseenter)="mostrarInfo('precio')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('precio')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('precio')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'precio') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['precio'] }}</span>
+              }
+            </button>
           </div>
 
           <div class="est-fila">
@@ -940,46 +1071,60 @@
             >
             <strong class="est-valor">
               @if (aplicaDescuento()) {
-                Sí aplica (3% a 5%)
+                3% a 5%
               } @else {
                 No aplica
               }
             </strong>
-            <button type="button" class="est-info">i</button>
+            <button
+              type="button"
+              class="est-info"
+              data-info="descuento"
+              [attr.aria-expanded]="infoActiva() === 'descuento'"
+              (mouseenter)="mostrarInfo('descuento')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('descuento')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('descuento')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'descuento') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['descuento'] }}</span>
+              }
+            </button>
           </div>
 
-          <div class="est-fila">
+          <div class="est-fila destacada verde">
             <span class="est-icono"
               ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 <path d="m9 12 2 2 4-4" /></svg
             ></span>
-            <span class="est-label">Confianza del modelo</span>
+            <span class="est-label">Margen de error promedio</span>
             <strong class="est-valor" style="text-align: right">
               {{ prediccion()?.mapeEsperadoPct ?? 0 | number: '1.2-2' }}%
             </strong>
-            <button type="button" class="est-info">i</button>
-          </div>
-
-          <div class="est-fila">
-            <span class="est-icono"
-              ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M3 3v18h18" />
-                <path d="m7 14 4-4 3 3 5-6" /></svg
-            ></span>
-            <span class="est-label">Error promedio del modelo (MAPE)</span>
-            <strong class="est-valor" style="text-align: right">
-              {{ prediccion()?.mapeMedianaPct ?? 0 | number: '1.2-2' }}%
-            </strong>
-            <button type="button" class="est-info">i</button>
+            <button
+              type="button"
+              class="est-info"
+              data-info="confianza"
+              [attr.aria-expanded]="infoActiva() === 'confianza'"
+              (mouseenter)="mostrarInfo('confianza')"
+              (mouseleave)="ocultarInfo()"
+              (focus)="mostrarInfo('confianza')"
+              (blur)="ocultarInfo()"
+              (click)="mostrarInfo('confianza')"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+              @if (infoActiva() === 'confianza') {
+                <span class="info-tooltip" role="tooltip" (click)="$event.stopPropagation()">{{ infoTextos['confianza'] }}</span>
+              }
+            </button>
           </div>
         </div>
 
         <div class="est-nota">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4M12 8h.01" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
           <p>
             El precio de venta sugerido se genera después de aplicar las reglas comerciales de la
             empresa sobre el costo de fabricación estimado por el modelo de Machine Learning.

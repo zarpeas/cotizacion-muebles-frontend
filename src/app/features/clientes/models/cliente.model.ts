@@ -11,7 +11,6 @@ export interface Cliente {
   fechaCreacion: string;
 }
 
-/** Datos enviados al crear/actualizar; el backend genera id y fecha. */
 export type ClientePayload = Pick<
   Cliente,
   'razonSocial' | 'rut' | 'telefono' | 'correo' | 'direccion' | 'ciudad' | 'comuna' | 'estado'

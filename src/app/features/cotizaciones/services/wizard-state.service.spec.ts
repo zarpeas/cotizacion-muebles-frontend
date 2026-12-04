@@ -35,7 +35,7 @@ describe('WizardStateService - payload compartido', () => {
     httpMock = TestBed.inject(HttpTestingController);
   });
 
-  it('predecir y confirmar envían los mismos datos normalizados', () => {
+  it('predecir y confirmar envían los mismos datos del formulario', () => {
     service.form.update((f) => ({
       ...f,
       idCategoriaProducto: 1,
@@ -49,6 +49,8 @@ describe('WizardStateService - payload compartido', () => {
 
     service.predecir();
     const predicho = httpMock.expectOne((r) => r.url.endsWith('/predecir')).request.body;
+
+    expect(predicho.cantidadCasilleros, 'cantidadCasilleros enviada al ML').toBe(2);
 
     service.prediccion.set(prediccion);
     service.clienteSeleccionado.set({ idCliente: 77 } as Cliente);
