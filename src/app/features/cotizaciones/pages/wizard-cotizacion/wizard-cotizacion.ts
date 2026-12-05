@@ -76,6 +76,9 @@ export class WizardCotizacion implements OnInit {
   readonly etiquetaMarkup = this.state.etiquetaMarkup;
   readonly precioSugerido = this.state.precioSugerido;
   readonly aplicaDescuento = this.state.aplicaDescuento;
+  readonly descuentoMinActual = this.state.descuentoMinActual;
+  readonly descuentoMaxActual = this.state.descuentoMaxActual;
+  readonly etiquetaDescuento = this.state.etiquetaDescuento;
 
   readonly infoActiva = signal<string | null>(null);
   readonly infoTextos: Record<string, string> = {
@@ -87,7 +90,7 @@ export class WizardCotizacion implements OnInit {
     precio:
       'Costo de fabricación estimado por el markup aplicado.',
     descuento:
-      'El descuento sugerido solo aplica a estimaciones cuando es de más de 10 unidades.',
+      'El descuento sugerido se aplica según la regla comercial vigente para la cantidad de unidades.',
     confianza:
       'Qué tan seguro está el modelo de la estimación de costo.',
   };

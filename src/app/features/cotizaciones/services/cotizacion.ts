@@ -37,8 +37,9 @@ export class CotizacionService {
   confirmar(
     input: MuebleConfirmacionInput,
     idCliente: number,
+    idUsuario: number,
   ): Observable<CotizacionConfirmada> {
-    const params = new HttpParams().set('idCliente', idCliente);
+    const params = new HttpParams().set('idCliente', idCliente).set('idUsuario', idUsuario);
     return this.http.post<CotizacionConfirmada>(`${this.apiUrl}/confirmar`, input, { params });
   }
 

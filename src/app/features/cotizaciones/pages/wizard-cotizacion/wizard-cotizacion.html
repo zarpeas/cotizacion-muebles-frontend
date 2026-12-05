@@ -1067,11 +1067,11 @@
                 <circle cx="17.5" cy="17.5" r="2.5" /></svg
             ></span>
             <span class="est-label"
-              >Descuento sugerido<small>(solo para más de 10 unidades)</small></span
+              >Descuento sugerido<small>({{ etiquetaDescuento() }})</small></span
             >
             <strong class="est-valor">
               @if (aplicaDescuento()) {
-                3% a 5%
+                {{ descuentoMinActual() }}% a {{ descuentoMaxActual() }}%
               } @else {
                 No aplica
               }

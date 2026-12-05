@@ -31,12 +31,12 @@ describe('CotizacionService - confirmación segura', () => {
       techoInclinado: 0,
     };
 
-    service.confirmar(payload, 12).subscribe();
+    service.confirmar(payload, 12, 9).subscribe();
 
     const request = http.expectOne((r) => r.url.endsWith('/confirmar'));
     expect(request.request.method).toBe('POST');
     expect(request.request.params.get('idCliente')).toBe('12');
-    expect(request.request.params.has('idUsuario')).toBe(false);
+    expect(request.request.params.get('idUsuario')).toBe('9');
     expect(request.request.body.idUsuario).toBeUndefined();
     expect(request.request.body.costoFabricacionUnitario).toBeUndefined();
     expect(request.request.body.costoFabricacionTotal).toBeUndefined();

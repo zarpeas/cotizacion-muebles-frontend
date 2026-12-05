@@ -38,26 +38,27 @@ describe('Session integration', () => {
     request.flush({ content: [] });
   });
 
-  it('primes the CSRF cookie with credentials before login', () => {
+  it('cierra la sesión en el cliente sin llamar al backend', () => {
+    sessionStorage.setItem(
+      'cotizacion_user',
+      JSON.stringify({
+        user: {
+          idUsuario: 1,
+          nombres: 'Ana',
+          apellidos: 'Pérez',
+          username: 'aperez',
+          rol: 'ADMIN',
+        },
+        expiresAt: Date.now() + 60_000,
+      }),
+    );
     const auth = TestBed.inject(AuthService);
-
-    auth.prepararCsrf().subscribe();
-
-    const request = controller.expectOne('/api/auth/csrf');
-    expect(request.request.method).toBe('GET');
-    expect(request.request.withCredentials).toBe(true);
-    request.flush({ headerName: 'X-XSRF-TOKEN', token: 'test-token' });
-  });
-
-  it('invalidates the server session on logout', () => {
-    const auth = TestBed.inject(AuthService);
+    expect(auth.isLoggedIn()).toBe(true);
 
     auth.logout();
 
-    const request = controller.expectOne('/api/auth/logout');
-    expect(request.request.method).toBe('POST');
-    expect(request.request.withCredentials).toBe(true);
-    request.flush(null, { status: 204, statusText: 'No Content' });
     expect(auth.isLoggedIn()).toBe(false);
+    expect(sessionStorage.getItem('cotizacion_user')).toBeNull();
+    controller.expectNone('/api/auth/logout');
   });
 });

@@ -2,6 +2,9 @@ import { computed, Injectable, inject, signal } from '@angular/core';
 import { CotizacionService } from './cotizacion';
 import { CatalogoService } from './catalogo.service';
 import { ClienteService } from '../../clientes/services/cliente';
+import { AuthService } from '../../../core/services/auth.service';
+import { ReglaMarkupService } from '../../gestion-comercial/services/regla-markup.service';
+import { ReglaMarkup } from '../../gestion-comercial/models/regla-markup.model';
 import { iniciales } from '../../../shared/utils/estado.utils';
 import { mensajeError } from '../../../shared/utils/error.utils';
 import { Cliente } from '../../clientes/models/cliente.model';
@@ -22,6 +25,8 @@ export class WizardStateService {
   private readonly cotizacionService = inject(CotizacionService);
   private readonly catalogoService = inject(CatalogoService);
   private readonly clienteService = inject(ClienteService);
+  private readonly authService = inject(AuthService);
+  private readonly reglaService = inject(ReglaMarkupService);
 
   readonly paso = signal(1);
 
@@ -76,23 +81,55 @@ export class WizardStateService {
 
   readonly costoUnitario = computed(() => this.prediccion()?.costoFabricacionUnitario ?? 0);
 
-  readonly markupActual = computed(() => {
+  // ============ REGLAS COMERCIALES ============
+  readonly reglas = signal<ReglaMarkup[]>([]);
+
+  /** Regla activa que cubre la cantidad actual. */
+  readonly reglaActual = computed(() => {
     const q = this.cantidad();
-    if (q <= 5) return 3.5;
-    if (q <= 10) return 3.0;
-    return 2.5;
+    return (
+      this.reglas()
+        .filter((r) => r.estado)
+        .sort((a, b) => a.cantidadMin - b.cantidadMin)
+        .find((r) => r.cantidadMin <= q && (r.cantidadMax == null || r.cantidadMax >= q)) ?? null
+    );
   });
 
+  // El backend es la fuente de verdad: devuelve el markup y el precio ya
+  // calculados con la regla vigente. La regla local solo cubre el estado previo.
+  readonly markupActual = computed(
+    () => this.prediccion()?.markupAplicado ?? this.reglaActual()?.markup ?? 0,
+  );
+
   readonly etiquetaMarkup = computed(() => {
-    const q = this.cantidad();
-    if (q <= 5) return '(de 1 a 5 unidades)';
-    if (q <= 10) return '(de 6 a 10 unidades)';
-    return '(más de 10 unidades)';
+    const r = this.reglaActual();
+    if (!r) return '';
+    if (r.cantidadMax == null) return `(más de ${r.cantidadMin - 1} unidades)`;
+    return r.cantidadMin === 1
+      ? `(de 1 a ${r.cantidadMax} unidades)`
+      : `(de ${r.cantidadMin} a ${r.cantidadMax} unidades)`;
   });
 
   // El precio sugerido es unitario × markup: la cantidad no interviene en el precio.
-  readonly precioSugerido = computed(() => this.costoUnitario() * this.markupActual());
-  readonly aplicaDescuento = computed(() => this.cantidad() > 10);
+  readonly precioSugerido = computed(
+    () => this.prediccion()?.precioVentaSugerido ?? this.costoUnitario() * this.markupActual(),
+  );
+  readonly aplicaDescuento = computed(
+    () => this.prediccion()?.aplicaDescuento ?? this.reglaActual()?.aplicaDescuento ?? false,
+  );
+  readonly descuentoMinActual = computed(
+    () => this.prediccion()?.descuentoSugeridoMin ?? this.reglaActual()?.descuentoMinPct ?? 0,
+  );
+  readonly descuentoMaxActual = computed(
+    () => this.prediccion()?.descuentoSugeridoMax ?? this.reglaActual()?.descuentoMaxPct ?? 0,
+  );
+  readonly etiquetaDescuento = computed(() => {
+    const r = this.reglaActual();
+    if (!r) return 'según la regla vigente';
+    return r.cantidadMax == null
+      ? `más de ${r.cantidadMin - 1} unidades`
+      : `${r.cantidadMin} a ${r.cantidadMax} unidades`;
+  });
 
   // ============ HELPERS PARA EL HTML ============
   readonly cantidad = computed(() => this.form().cantidad || 1);
@@ -204,6 +241,8 @@ export class WizardStateService {
   }
 
   cargarCatalogos(): void {
+    this.cargarReglas();
+
     this.catalogoService.getCategorias().subscribe((data) => {
       this.categorias.set(data);
       if (data.length > 0 && this.form().idCategoriaProducto === 0) {
@@ -237,6 +276,14 @@ export class WizardStateService {
       if (data.length > 0 && this.form().idEspesor === 0) {
         this.form.update((f) => ({ ...f, idEspesor: this.getId(data[0]) }));
       }
+    });
+  }
+
+  /** Reglas vigentes para mostrar el markup/descuento antes de predecir. */
+  private cargarReglas(): void {
+    this.reglaService.listar().subscribe({
+      next: (data) => this.reglas.set(data),
+      error: () => this.reglas.set([]),
     });
   }
 
@@ -415,6 +462,10 @@ export class WizardStateService {
     const f = this.form();
     return {
       ...f,
+      // Las cantidades enviadas deben coincidir con las que muestra la UI:
+      // casilleros en 0 salvo que el tipo de puerta sea "sin puerta".
+      cantidadPuertas: this.cantidadPuertasActual(),
+      cantidadCasilleros: this.cantidadCasillerosActual(),
       idCategoriaProducto: f.idCategoriaProducto || this.getId(this.categorias()[0]),
       idBase: f.idBase || this.getId(this.bases()[0]),
       idCerradura: f.idCerradura || this.getId(this.cerraduras()[0]),
@@ -464,6 +515,11 @@ export class WizardStateService {
       this.error.set('Debe calcular la estimación antes de guardar.');
       return;
     }
+    const usuario = this.authService.user();
+    if (!usuario) {
+      this.error.set('Sesión no válida. Volvé a iniciar sesión.');
+      return;
+    }
 
     this.cargando.set(true);
     this.error.set(null);
@@ -475,7 +531,7 @@ export class WizardStateService {
 
     const idCliente = this.clienteSeleccionado()!.idCliente;
 
-    this.cotizacionService.confirmar(payload, idCliente).subscribe({
+    this.cotizacionService.confirmar(payload, idCliente, usuario.idUsuario).subscribe({
       next: (res) => {
         this.confirmada.set(res);
         const prediccionActual = this.prediccion();
@@ -484,6 +540,7 @@ export class WizardStateService {
             ...prediccionActual,
             costoFabricacionUnitario: res.costoFabricacionUnitario,
             precioVentaSugerido: res.precioVentaSugerido,
+            markupAplicado: res.markupAplicado ?? prediccionActual.markupAplicado,
           });
         }
         this.cargando.set(false);
@@ -498,7 +555,7 @@ export class WizardStateService {
 
   /** Reinicia el asistente para una nueva cotización. */
   reiniciar(): void {
-    this.form.set(this.formInicial(true));
+    this.form.set(this.formInicial());
     this.colorSeleccionado.set('Gris Eco');
     this.techoInclinadoSel.set('Sin techo inclinado');
     this.clienteSeleccionado.set(null);
@@ -510,7 +567,7 @@ export class WizardStateService {
     this.cargarCatalogos();
   }
 
-  private formInicial(paraNueva = false): MuebleInput {
+  private formInicial(): MuebleInput {
     return {
       idCategoriaProducto: 0,
       codigoFamilia: '',
@@ -523,7 +580,7 @@ export class WizardStateService {
       fondo: 50,
       cantidad: 1,
       cantidadPuertas: 1,
-      cantidadCasilleros: paraNueva ? 1 : 2,
+      cantidadCasilleros: 0,
       cantidadBandejas: 0,
       techoInclinado: false,
       divisiones: 1,

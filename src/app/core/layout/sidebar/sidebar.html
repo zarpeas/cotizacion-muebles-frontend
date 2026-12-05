@@ -69,6 +69,28 @@
         <span>Usuarios</span>
       </a>
     }
+    <!-- Gestión comercial: solo ADMIN -->
+    @if (auth.isAdmin()) {
+      <a
+        class="nav-item"
+        routerLink="/gestion-comercial"
+        routerLinkActive="active"
+        title="Gestión comercial"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"></path>
+          <path d="M1 14h6M9 8h6M17 16h6"></path>
+        </svg>
+        <span>Gestión comercial</span>
+      </a>
+    }
     <!-- Reportes: solo ADMIN -->
     @if (auth.isAdmin()) {
       <a class="nav-item" routerLink="/reportes" routerLinkActive="active" title="Reportes">

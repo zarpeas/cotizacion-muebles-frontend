@@ -54,6 +54,7 @@ export interface MuebleConfirmacionInput extends Omit<MuebleInput, 'techoInclina
 export interface PrediccionResponse {
   costoFabricacionUnitario: number;
   precioVentaSugerido: number;
+  markupAplicado?: number;
   confianzaR2: number;
   modelo: string;
   aplicaDescuento: boolean;
@@ -70,6 +71,7 @@ export interface PrediccionResponse {
 export interface CotizacionConfirmada {
   costoFabricacionUnitario: number;
   precioVentaSugerido: number;
+  markupAplicado?: number;
   confianzaR2: number;
   modelo: string;
   aplicaDescuento: boolean;

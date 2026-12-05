@@ -1,4 +1,4 @@
-import { registerLocaleData } from '@angular/common';
+﻿import { registerLocaleData } from '@angular/common';
 import localeEsCL from '@angular/common/locales/es-CL';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -148,7 +148,7 @@ describe('WizardCotizacion - íconos de información', () => {
     boton.dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
 
-    expect(el.querySelector('.info-tooltip')?.textContent).toContain('10 unidades');
+    expect(el.querySelector('.info-tooltip')?.textContent).toContain('regla comercial');
   });
 
   it('muestra el detalle al pasar el puntero y lo oculta al salir', () => {
@@ -163,7 +163,7 @@ describe('WizardCotizacion - íconos de información', () => {
 
     boton.dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
-    expect(el.querySelector('.info-tooltip')?.textContent).toContain('10 unidades');
+    expect(el.querySelector('.info-tooltip')?.textContent).toContain('regla comercial');
 
     boton.dispatchEvent(new MouseEvent('mouseleave'));
     fixture.detectChanges();
@@ -237,7 +237,7 @@ describe('WizardCotizacion - íconos de información', () => {
 
       const precio = filaCon('Precio de venta sugerido');
       expect(etiqueta(precio!)).not.toContain('(total)');
-      expect(numero(precio!)).toBe('250000');
+      expect(numero(precio!)).toBe('160000');
     }
   });
 
@@ -322,7 +322,7 @@ describe('WizardCotizacion - guardado de totales', () => {
     sessionStorage.removeItem('cotizacion_user');
   });
 
-  it('no envía precios calculados ni identidad del navegador al confirmar', () => {
+  it('no envía precios calculados al confirmar y sí el usuario de la sesión', () => {
     const fixture = TestBed.createComponent(WizardCotizacion);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -337,7 +337,7 @@ describe('WizardCotizacion - guardado de totales', () => {
     expect(req.request.body.costoFabricacionTotal).toBeUndefined();
     expect(req.request.body.precioVentaSugerido).toBeUndefined();
     expect(req.request.body.idUsuario).toBeUndefined();
-    expect(req.request.params.has('idUsuario')).toBe(false);
+    expect(req.request.params.get('idUsuario')).toBe('9');
     expect(req.request.params.get('idCliente')).toBe('77');
 
     req.flush({

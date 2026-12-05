@@ -1,9 +1,3 @@
-/**
- * Helpers de presentación compartidos por listados, detalle y reportes.
- * Centralizan el formato de estados y el mapa de clases de badge, de modo que
- * un nuevo estado solo se agrega aquí.
- */
-
 export type TonoEstado = 'pendiente' | 'aceptada' | 'rechazada' | 'cancelada' | 'default';
 export type VarianteBadge = 'lista' | 'reporte';
 

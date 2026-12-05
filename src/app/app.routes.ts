@@ -42,6 +42,14 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         loadChildren: () =>
           import('./features/reportes/reportes.routes').then(m => m.REPORTES_ROUTES)
+      },
+      {
+        path: 'gestion-comercial',
+        canActivate: [adminGuard],
+        loadChildren: () =>
+          import('./features/gestion-comercial/gestion-comercial.routes').then(
+            m => m.GESTION_COMERCIAL_ROUTES
+          )
       }
     ]
   },

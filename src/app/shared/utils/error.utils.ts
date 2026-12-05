@@ -1,13 +1,3 @@
-/**
- * Extrae un mensaje legible de errores HTTP de forma segura.
- *
- * Reglas:
- * 1. El mensaje del backend (`error.message`) es la fuente principal.
- * 2. Si el backend no manda mensaje (401/403 que responde Spring, error de red), se
- *    usa un texto propio por status para que el usuario entienda qué pasó.
- * 3. Nunca se muestra el `message` técnico de `HttpErrorResponse` de Angular
- *    ("Http failure response for ..."): es inglés y no dice nada útil.
- */
 
 const MENSAJES_POR_STATUS: Record<number, string> = {
   0: 'No se pudo conectar con el servidor. Revisa tu conexión e intenta nuevamente.',
