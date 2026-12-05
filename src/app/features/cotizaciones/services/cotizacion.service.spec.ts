@@ -21,7 +21,7 @@ describe('CotizacionService - confirmación segura', () => {
 
   afterEach(() => http.verify());
 
-  it('envía solo idCliente y nunca la identidad del navegador', () => {
+  it('envía idCliente y el usuario de la sesión, sin precios calculados', () => {
     const payload: MuebleConfirmacionInput = {
       idCategoriaProducto: 1,
       alto: 180,
